@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="shortcut icon" href="global-network.png" type="image/x-icon">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMB CBT Practice - Exam Interface</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:    #1a7a3c;
+    --green-dk: #145f2e;
+    --green-lt: #e8f5ed;
+    --red:      #c0392b;
+    --red-lt:   #fdf0ee;
+    --blue:     #1a4fa0;
+    --blue-lt:  #eaf0fb;
+    --gold:     #d4a017;
+    --gray-1:   #f4f5f7;
+    --gray-2:   #e2e4e9;
+    --gray-3:   #9aa0ad;
+    --gray-4:   #4a5060;
+    --dark:     #1c1f26;
+    --white:    #ffffff;
+    --shadow:   0 2px 8px rgba(0,0,0,0.12);
+    --radius:   6px;
+    --font-ui:  'Source Sans 3', sans-serif;
+    --font-q:   'Source Serif 4', serif;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: #dde2e8;
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP HEADER ── */
+  .top-bar {
+    background: var(--green-dk);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 44px;
+    font-size: 13px;
+  }
+  .top-bar .logo {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-bar .logo span {
+    background: var(--gold);
+    color: #1c1f26;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .top-bar .info-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .top-bar .candidate {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .top-bar .reg-no {
+    color: #b8e0c8;
+    font-size: 12px;
+  }
+
+  /* ── SUBJECT BAR ── */
+  .subject-bar {
+    background: var(--green);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 38px;
+    overflow-x: auto;
+  }
+  .subject-bar::-webkit-scrollbar { display: none; }
+  .subj-tab {
+    padding: 0 16px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,.75);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all .18s;
+    user-select: none;
+  }
+  .subj-tab:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .subj-tab.active {
+    color: #fff;
+    border-bottom-color: var(--gold);
+    background: rgba(255,255,255,.12);
+  }
+  .subj-tab .subj-count {
+    background: rgba(255,255,255,.25);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    margin-left: 6px;
+  }
+  .subj-tab.active .subj-count {
+    background: var(--gold);
+    color: #1c1f26;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+    padding: 10px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── EXAM HEADER STRIP ── */
+  .exam-header {
+    grid-column: 1 / -1;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .exam-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green-dk);
+  }
+  .exam-subtitle {
+    font-size: 12px;
+    color: var(--gray-3);
+    margin-top: 1px;
+  }
+  .timer-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .timer-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-3);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .timer {
+    background: var(--red);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: var(--radius);
+    min-width: 100px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    box-shadow: 0 2px 6px rgba(192,57,43,.3);
+  }
+  .timer.warning { background: #e67e22; box-shadow: 0 2px 6px rgba(230,126,34,.3); }
+  .timer.ok      { background: var(--green); box-shadow: 0 2px 6px rgba(26,122,60,.25); }
+
+  .progress-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: var(--gray-3);
+  }
+  .progress-bar-wrap {
+    width: 160px;
+    height: 6px;
+    background: var(--gray-2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 10px;
+    transition: width .4s;
+  }
+
+  /* ── QUESTION PANEL ── */
+  .question-panel {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .q-header {
+    background: var(--green);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .q-num {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .q-subject-badge {
+    background: rgba(255,255,255,.2);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .q-body {
+    padding: 20px 24px;
+    flex: 1;
+  }
+
+  /* instruction line */
+  .q-instruction {
+    font-size: 12px;
+    color: var(--gray-3);
+    font-style: italic;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-2);
+  }
+
+  /* question text */
+  .q-text {
+    font-family: var(--font-q);
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--dark);
+    margin-bottom: 22px;
+  }
+  .q-text strong { font-weight: 600; }
+
+  /* options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--gray-2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--white);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .option:hover {
+    border-color: var(--green);
+    background: var(--green-lt);
+  }
+  .option.selected {
+    border-color: var(--green);
+    background: var(--green-lt);
+  }
+  .option.selected .opt-letter {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gray-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-4);
+    transition: all .15s;
+    margin-top: 1px;
+  }
+  .opt-text { font-family: var(--font-q); }
+
+  /* q-footer nav buttons */
+  .q-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--gray-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 7px 18px;
+    border-radius: var(--radius);
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-prev    { background: var(--gray-2); color: var(--gray-4); }
+  .btn-prev:hover { background: #d0d3da; }
+  .btn-next    { background: var(--green); color: #fff; }
+  .btn-next:hover { background: var(--green-dk); }
+  .btn-flag    { background: var(--gold); color: #fff; }
+  .btn-flag:hover { filter: brightness(.9); }
+  .btn-clear   { background: var(--gray-1); color: var(--gray-4); border: 1px solid var(--gray-2); }
+  .btn-clear:hover { background: var(--gray-2); }
+  .btn-submit  { background: var(--red); color: #fff; }
+  .btn-submit:hover { background: #a93226; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel { display: flex; flex-direction: column; gap: 10px; }
+
+  /* answer grid */
+  .answer-grid-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--green);
+    color: #fff;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-header small {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,.7);
+  }
+  .legend {
+    display: flex;
+    gap: 10px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--gray-2);
+  }
+  .leg { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--gray-4); }
+  .dot {
+    width: 12px; height: 12px; border-radius: 3px;
+  }
+  .dot-ans   { background: var(--green); }
+  .dot-curr  { background: var(--blue); }
+  .dot-flag  { background: var(--gold); }
+  .dot-empty { background: var(--gray-2); border: 1px solid var(--gray-3); }
+
+  .grid-wrap { padding: 10px 12px; }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .q-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .12s;
+    background: var(--gray-2);
+    color: var(--gray-4);
+    border: 1.5px solid transparent;
+    user-select: none;
+  }
+  .q-cell:hover { transform: scale(1.1); border-color: var(--green); }
+  .q-cell.answered  { background: var(--green); color: #fff; }
+  .q-cell.current   { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .q-cell.flagged   { background: var(--gold); color: #fff; }
+  .q-cell.answered.flagged { background: var(--gold); }
+
+  /* score summary card */
+  .score-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .score-body { padding: 12px; }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--gray-2);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-row .label { color: var(--gray-4); }
+  .score-row .val   { font-weight: 700; color: var(--dark); }
+  .score-row .val.green { color: var(--green); }
+  .score-row .val.red   { color: var(--red); }
+  .score-row .val.gold  { color: var(--gold); }
+
+  /* instructions card */
+  .inst-card {
+    background: #fffbea;
+    border: 1px solid #f0d060;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #6b5a00;
+  }
+  .inst-card b { color: #4a3d00; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--green-dk);
+    color: rgba(255,255,255,.6);
+    text-align: center;
+    font-size: 11.5px;
+    padding: 8px;
+  }
+  footer a { color: rgba(255,255,255,.8); text-decoration: none; }
+  footer a:hover { color: #fff; }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 10px;
+    width: 380px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--red);
+    color: #fff;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 20px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dark);
+  }
+  .modal-body .stat { margin: 10px 0 0; font-size: 13px; color: var(--gray-4); }
+  .modal-body .stat span { font-weight: 700; color: var(--dark); }
+  .modal-foot {
+    padding: 12px 18px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    border-top: 1px solid var(--gray-2);
+  }
+
+  /* scrollbar styling */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-3); border-radius: 10px; }
+
+  /* ── LOGIN OVERLAY ── */
+  #login-overlay {
+    position: fixed;
+    inset: 0;
+    background: #dde2e8;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+  }
+  #login-overlay.hidden { display: none; }
+  .login-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 48px 40px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.15);
+    max-width: 420px;
+    width: 95%;
+    text-align: center;
+  }
+  .login-card h1 { color: var(--green); font-size: 22px; margin-bottom: 6px; }
+  .login-card p  { color: var(--gray-3); font-size: 13px; margin-bottom: 28px; }
+  .login-field { margin-bottom: 16px; text-align: left; }
+  .login-field label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--gray-4); margin-bottom: 6px;
+  }
+  .login-field input {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--gray-2);
+    border-radius: var(--radius);
+    font-size: 14px; font-family: var(--font-ui);
+    color: var(--dark); outline: none;
+    box-sizing: border-box; transition: border-color .15s;
+  }
+  .login-field input:focus { border-color: var(--green); }
+  .login-btn {
+    width: 100%; background: var(--green); color: #fff;
+    border: none; padding: 13px; border-radius: var(--radius);
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: var(--font-ui); margin-top: 12px;
+    transition: background .15s;
+  }
+  .login-btn:hover { background: var(--green-dk); }
+  .login-footer { color: var(--gray-3); font-size: 11px; margin-top: 16px; }
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay">
+  <div class="login-card">
+    <div style="font-size:40px;margin-bottom:14px;">🎓</div>
+    <h1>JAMB UTME Practice</h1>
+    <p>Enter your details to begin the examination</p>
+
+    <div class="login-field">
+      <label for="input-name">Candidate Full Name</label>
+      <input id="input-name" type="text" placeholder="e.g. Ibrahim Yakubu" autocomplete="off"/>
+    </div>
+
+    <div class="login-field">
+      <label for="input-reg">Registration Number</label>
+      <input id="input-reg" type="text" placeholder="e.g. D25CSE1042" autocomplete="off"/>
+    </div>
+
+    <button class="login-btn" onclick="startExam()">Start Examination</button>
+    <p class="login-footer">IAIICT — Ahmadu Bello University, Zaria</p>
+  </div>
+</div>
+
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">
+    JAMB CBT <span>PRACTICE</span>
+  </div>
+  <div class="info-right">
+    <div>
+      <div class="candidate">CANDIDATE NAME HERE</div>
+      <div class="reg-no">REG NO: 12345678AB</div>
+    </div>
+  </div>
+</div>
+
+<!-- SUBJECT TABS -->
+<div class="subject-bar">
+  <div class="subj-tab active" onclick="switchSubject(this, 0)">
+    Use of English <span class="subj-count">60</span>
+  </div>
+  <div class="subj-tab" onclick="switchSubject(this, 1)">
+    Mathematics <span class="subj-count">40</span>
+  </div>
+  <div class="subj-tab" onclick="switchSubject(this, 2)">
+    Biology <span class="subj-count">40</span>
+  </div>
+  <div class="subj-tab" onclick="switchSubject(this, 3)">
+    Chemistry <span class="subj-count">40</span>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- EXAM HEADER -->
+  <div class="exam-header">
+    <div>
+      <div class="exam-title">JAMB UTME — 2024 Practice Examination</div>
+      <div class="exam-subtitle">Use of English · Questions 1–60 · Read each question carefully before answering</div>
+    </div>
+    <div class="timer-block">
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer ok" id="timer">01:30:00</div>
+    </div>
+    <div class="progress-info">
+      <div class="progress-text">Answered: <strong id="answered-count">0</strong> / <strong id="total-count">60</strong></div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION PANEL -->
+  <div class="question-panel">
+    <div class="q-header">
+      <div class="q-num" id="q-num-display">Question 1 of 60</div>
+      <div class="q-subject-badge" id="q-subj-badge">Use of English</div>
+    </div>
+    <div class="q-body">
+      <div class="q-instruction">Choose the option that best answers the question or completes the sentence.</div>
+      <div class="q-text" id="question-text">Loading question...</div>
+      <div class="options" id="options-container"></div>
+    </div>
+    <div class="q-footer">
+      <div class="btn-group">
+        <button class="btn btn-prev" onclick="prevQuestion()">◀ Previous</button>
+        <button class="btn btn-clear" onclick="clearAnswer()">✕ Clear</button>
+        <button class="btn btn-flag" onclick="flagQuestion()">⚑ Flag</button>
+        <button class="btn btn-next" onclick="nextQuestion()">Next ▶</button>
+      </div>
+      <button class="btn btn-submit" onclick="showSubmitModal()">Submit Exam</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- Answer Grid -->
+    <div class="answer-grid-card">
+      <div class="card-header">
+        Answer Sheet
+        <small id="grid-subj-name">Use of English</small>
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="dot dot-curr"></div> Current</div>
+        <div class="leg"><div class="dot dot-ans"></div> Answered</div>
+        <div class="leg"><div class="dot dot-flag"></div> Flagged</div>
+        <div class="leg"><div class="dot dot-empty"></div> Not answered</div>
+      </div>
+      <div class="grid-wrap">
+        <div class="q-grid" id="q-grid"></div>
+      </div>
+    </div>
+
+    <!-- Score Summary -->
+    <div class="score-card">
+      <div class="card-header">Session Summary</div>
+      <div class="score-body">
+        <div class="score-row">
+          <span class="label">Total Questions</span>
+          <span class="val" id="sum-total">180</span>
+        </div>
+        <div class="score-row">
+          <span class="label">Answered</span>
+          <span class="val green" id="sum-answered">0</span>
+        </div>
+        <div class="score-row">
+          <span class="label">Unanswered</span>
+          <span class="val red" id="sum-unanswered">180</span>
+        </div>
+        <div class="score-row">
+          <span class="label">Flagged</span>
+          <span class="val gold" id="sum-flagged">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="inst-card">
+      <b>Instructions:</b><br>
+      • Each correct answer = <b>1 mark</b>.<br>
+      • No negative marking.<br>
+      • Flag questions to review later.<br>
+      • Click a question number to jump to it.<br>
+      • Submit only when satisfied with your answers.
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © <a href="#">jambcbttest.com</a> — JAMB CBT Practice Kit &nbsp;|&nbsp; 
+  <a href="#">Contact</a> &nbsp;|&nbsp; 
+  <a href="#">Register</a>
+</footer>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-bg" id="submit-modal">
+  <div class="modal">
+    <div class="modal-head">⚠ Submit Examination?</div>
+    <div class="modal-body">
+      Are you sure you want to submit your examination? This action <strong>cannot be undone</strong>.
+      <div class="stat">Questions answered: <span id="mod-answered">0</span> of <span id="mod-total">60</span></div>
+      <div class="stat">Questions unanswered: <span id="mod-unanswered">60</span></div>
+      <div class="stat">Flagged questions: <span id="mod-flagged">0</span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-clear" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-submit" onclick="submitExam()">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── QUESTION DATA ─────────────────────────────────────────────
+// Each subject has its own questions array
+const subjects = [
+  {
+    name: 'Use of English',
+    total: 60,
+    questions: [
+      {
+        text: 'Choose the option that has the same vowel sound as the one represented by the letters underlined in the word: <strong>FATE</strong>',
+        options: ['A. fat', 'B. gate', 'C. mat', 'D. hat']
+      },
+      {
+        text: 'From the words lettered A to D, choose the word that has the same stress pattern as the word given: <strong>ECONOMY</strong>',
+        options: ['A. ECOnomy', 'B. eCONomy', 'C. econOMY', 'D. ecoNOmy']
+      },
+      {
+        text: 'Choose the option that best completes the sentence: The lecturer asked the students to _____ their assignments before the deadline.',
+        options: ['A. submit', 'B. submitted', 'C. submits', 'D. submitting']
+      },
+      {
+        text: 'In the sentence "He ran fast", the word <strong>fast</strong> is a/an ______',
+        options: ['A. adjective', 'B. noun', 'C. adverb', 'D. preposition']
+      },
+      {
+        text: 'Choose the option nearest in meaning to the underlined word: The chairman gave a <strong>lucid</strong> explanation of the new policy.',
+        options: ['A. confusing', 'B. clear', 'C. lengthy', 'D. brief']
+      },
+      {
+        text: 'Choose the word that is opposite in meaning to the underlined word: The politician was known for his <strong>magnanimous</strong> gestures.',
+        options: ['A. generous', 'B. kind', 'C. petty', 'D. noble']
+      },
+      {
+        text: 'Select the option that correctly fills the gap: Neither the teacher nor the students _____ aware of the cancellation.',
+        options: ['A. is', 'B. were', 'C. was', 'D. are']
+      },
+      {
+        text: 'Identify the figure of speech in: "The wind whispered through the trees."',
+        options: ['A. Simile', 'B. Metaphor', 'C. Personification', 'D. Hyperbole']
+      },
+      {
+        text: 'Choose the grammatically correct sentence:',
+        options: [
+          'A. Each of the boys have their book.',
+          'B. Each of the boys has their book.',
+          'C. Each of the boys has his book.',
+          'D. Each of the boys have his book.'
+        ]
+      },
+      {
+        text: 'From the options, choose the one that has a different stress pattern from the others: <strong>record, present, permit, subject</strong> (as nouns)',
+        options: ['A. REcord', 'B. PREsent', 'C. perMIT', 'D. SUBject']
+      },
+    ]
+  },
+  {
+    name: 'Mathematics',
+    total: 40,
+    questions: [
+      {
+        text: 'Simplify: <strong>3(2x − 4) + 2(x + 5)</strong>',
+        options: ['A. 8x − 2', 'B. 8x + 2', 'C. 8x − 22', 'D. 8x + 22']
+      },
+      {
+        text: 'Find the value of x in: <strong>2x + 5 = 13</strong>',
+        options: ['A. x = 3', 'B. x = 4', 'C. x = 5', 'D. x = 9']
+      },
+      {
+        text: 'If log₁₀ 2 = 0.3010, find log₁₀ 8.',
+        options: ['A. 0.6020', 'B. 0.9030', 'C. 0.9010', 'D. 0.3010']
+      },
+      {
+        text: 'A triangle has angles in the ratio 2:3:4. Find the largest angle.',
+        options: ['A. 40°', 'B. 60°', 'C. 80°', 'D. 90°']
+      },
+      {
+        text: 'If the mean of 5, 9, x, 13, 14 is 10, find x.',
+        options: ['A. 8', 'B. 9', 'C. 10', 'D. 11']
+      },
+    ]
+  },
+  {
+    name: 'Biology',
+    total: 40,
+    questions: [
+      {
+        text: 'The organelle responsible for producing energy (ATP) in a cell is the ______',
+        options: ['A. Ribosome', 'B. Nucleus', 'C. Mitochondrion', 'D. Vacuole']
+      },
+      {
+        text: 'Which of the following is an example of a monocotyledonous plant?',
+        options: ['A. Mango', 'B. Bean', 'C. Maize', 'D. Groundnut']
+      },
+      {
+        text: 'Osmosis is defined as the movement of water molecules from a region of ______',
+        options: [
+          'A. high solute concentration to low solute concentration through a permeable membrane',
+          'B. low water potential to high water potential through a semi-permeable membrane',
+          'C. high water potential to low water potential through a semi-permeable membrane',
+          'D. low solute concentration to high solute concentration through any membrane'
+        ]
+      },
+      {
+        text: 'The process by which green plants manufacture their own food using sunlight is called ______',
+        options: ['A. Respiration', 'B. Photosynthesis', 'C. Transpiration', 'D. Nutrition']
+      },
+      {
+        text: 'Which blood group is considered the universal donor?',
+        options: ['A. AB', 'B. A', 'C. B', 'D. O']
+      },
+    ]
+  },
+  {
+    name: 'Chemistry',
+    total: 40,
+    questions: [
+      {
+        text: 'What is the atomic number of Sodium (Na)?',
+        options: ['A. 11', 'B. 12', 'C. 23', 'D. 22']
+      },
+      {
+        text: 'Which of the following is a noble gas?',
+        options: ['A. Nitrogen', 'B. Oxygen', 'C. Argon', 'D. Hydrogen']
+      },
+      {
+        text: 'The chemical formula of water is ______',
+        options: ['A. HO', 'B. H₂O', 'C. H₂O₂', 'D. OH']
+      },
+      {
+        text: 'Which type of bond is formed when electrons are shared between two atoms?',
+        options: ['A. Ionic bond', 'B. Covalent bond', 'C. Metallic bond', 'D. Hydrogen bond']
+      },
+      {
+        text: 'What is the pH of a neutral solution at 25°C?',
+        options: ['A. 0', 'B. 7', 'C. 14', 'D. 10']
+      },
+    ]
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────
+let currentSubjectIdx = 0;
+let currentQuestionIdx = 0;
+
+// Per-subject state arrays
+const state = subjects.map(s => ({
+  answers: new Array(s.total).fill(null),
+  flagged: new Array(s.total).fill(false),
+}));
+
+// ── TIMER ──────────────────────────────────────────────────────
+let totalSeconds = 90 * 60; // 1h 30m
+const timerEl = document.getElementById('timer');
+
+function updateTimer() {
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  timerEl.textContent =
+    String(h).padStart(2,'0') + ':' +
+    String(m).padStart(2,'0') + ':' +
+    String(s).padStart(2,'0');
+
+  timerEl.className = 'timer';
+  if (totalSeconds > 30*60)      timerEl.classList.add('ok');
+  else if (totalSeconds > 10*60) timerEl.classList.add('warning');
+  // else stays red (default)
+
+  if (totalSeconds <= 0) { clearInterval(timerInterval); submitExam(); return; }
+  totalSeconds--;
+}
+const timerInterval = setInterval(updateTimer, 1000);
+updateTimer();
+
+// ── RENDER ─────────────────────────────────────────────────────
+function getQ() {
+  const subj = subjects[currentSubjectIdx];
+  const idx  = currentQuestionIdx;
+  // Cycle through available questions (repeat if more than bank)
+  return subj.questions[idx % subj.questions.length];
+}
+
+function render() {
+  const subj  = subjects[currentSubjectIdx];
+  const qData = getQ();
+  const idx   = currentQuestionIdx;
+  const st    = state[currentSubjectIdx];
+
+  // Header
+  document.getElementById('q-num-display').textContent =
+    `Question ${idx + 1} of ${subj.total}`;
+  document.getElementById('q-subj-badge').textContent = subj.name;
+
+  // Question text
+  document.getElementById('question-text').innerHTML = qData.text;
+
+  // Options
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  qData.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (st.answers[idx] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-letter">${'ABCD'[i]}</div>
+                     <div class="opt-text">${opt.replace(/^[A-D]\.\s*/,'')}</div>`;
+    div.onclick = () => selectAnswer(i);
+    container.appendChild(div);
+  });
+
+  // Grid
+  renderGrid();
+  updateProgress();
+  updateSummary();
+}
+
+function renderGrid() {
+  const subj = subjects[currentSubjectIdx];
+  const st   = state[currentSubjectIdx];
+  const grid = document.getElementById('q-grid');
+  grid.innerHTML = '';
+
+  document.getElementById('grid-subj-name').textContent = subj.name;
+
+  for (let i = 0; i < subj.total; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'q-cell';
+    cell.textContent = i + 1;
+    if (i === currentQuestionIdx)   cell.classList.add('current');
+    else if (st.flagged[i])          cell.classList.add('flagged');
+    else if (st.answers[i] !== null) cell.classList.add('answered');
+    cell.onclick = () => { currentQuestionIdx = i; render(); };
+    grid.appendChild(cell);
+  }
+}
+
+function updateProgress() {
+  const subj = subjects[currentSubjectIdx];
+  const st   = state[currentSubjectIdx];
+  const answered = st.answers.filter(a => a !== null).length;
+  document.getElementById('answered-count').textContent = answered;
+  document.getElementById('total-count').textContent    = subj.total;
+  document.getElementById('progress-bar').style.width   = (answered / subj.total * 100) + '%';
+}
+
+function updateSummary() {
+  let totalAns = 0, totalFlag = 0, grandTotal = 0;
+  state.forEach((st, i) => {
+    totalAns  += st.answers.filter(a => a !== null).length;
+    totalFlag += st.flagged.filter(f => f).length;
+    grandTotal += subjects[i].total;
+  });
+  document.getElementById('sum-total').textContent       = grandTotal;
+  document.getElementById('sum-answered').textContent    = totalAns;
+  document.getElementById('sum-unanswered').textContent  = grandTotal - totalAns;
+  document.getElementById('sum-flagged').textContent     = totalFlag;
+}
+
+// ── INTERACTIONS ───────────────────────────────────────────────
+function selectAnswer(optIdx) {
+  state[currentSubjectIdx].answers[currentQuestionIdx] = optIdx;
+  render();
+}
+
+function prevQuestion() {
+  if (currentQuestionIdx > 0) { currentQuestionIdx--; render(); }
+}
+
+function nextQuestion() {
+  const total = subjects[currentSubjectIdx].total;
+  if (currentQuestionIdx < total - 1) { currentQuestionIdx++; render(); }
+}
+
+function clearAnswer() {
+  state[currentSubjectIdx].answers[currentQuestionIdx] = null;
+  render();
+}
+
+function flagQuestion() {
+  const st = state[currentSubjectIdx];
+  st.flagged[currentQuestionIdx] = !st.flagged[currentQuestionIdx];
+  render();
+}
+
+function switchSubject(el, idx) {
+  document.querySelectorAll('.subj-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentSubjectIdx   = idx;
+  currentQuestionIdx  = 0;
+  render();
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+function showSubmitModal() {
+  const subj = subjects[currentSubjectIdx];
+  const st   = state[currentSubjectIdx];
+  const answered = st.answers.filter(a => a !== null).length;
+  const flagged  = st.flagged.filter(f => f).length;
+
+  document.getElementById('mod-answered').textContent   = answered;
+  document.getElementById('mod-total').textContent      = subj.total;
+  document.getElementById('mod-unanswered').textContent = subj.total - answered;
+  document.getElementById('mod-flagged').textContent    = flagged;
+  document.getElementById('submit-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('submit-modal').classList.remove('show');
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  closeModal();
+
+  // ── Correct answers (0=A, 1=B, 2=C, 3=D) for each subject ───
+  const correctAnswers = [
+    [1, 1, 0, 2, 1, 2, 2, 2, 2, 2], // Use of English (10 in bank)
+    [0, 1, 1, 2, 1],                 // Mathematics (5 in bank)
+    [2, 2, 2, 1, 3],                 // Biology (5 in bank)
+    [0, 2, 1, 1, 1],                 // Chemistry (5 in bank)
+  ];
+
+  // ── Calculate score per subject ───────────────────────────────
+  let scores = [0, 0, 0, 0];
+  state.forEach((st, si) => {
+    st.answers.forEach((ans, qi) => {
+      if (ans === null) return;
+      const bankLen    = correctAnswers[si].length;
+      const correctIdx = correctAnswers[si][qi % bankLen];
+      if (ans === correctIdx) scores[si]++;
+    });
+  });
+  const totalScore    = scores.reduce((a, b) => a + b, 0);
+  const candidateName = window.candidateName || 'Unknown';
+  const candidateReg  = window.candidateReg  || 'Unknown';
+
+  // ── Send results to Google Sheets ─────────────────────────────
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxi33gVmsNmzBa1XKoboIc4fTEuCgJlXGKhbVX2ES5GumEr2tEIQrN99CdfqRhVHPPX/exec';
+
+  fetch(SHEET_URL, {
+    method:  'POST',
+    mode:    'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name:           candidateName,
+      regNo:          candidateReg,
+      englishScore:   scores[0],
+      mathsScore:     scores[1],
+      biologyScore:   scores[2],
+      chemistryScore: scores[3],
+      totalScore:     totalScore
+    })
+  }).catch(err => console.log('Sheet error:', err));
+
+  // ── Show completion screen (no score shown to student) ────────
+  document.body.innerHTML = `
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+                background:#dde2e8;font-family:'Source Sans 3',sans-serif;">
+      <div style="background:#fff;border-radius:12px;padding:50px 40px;text-align:center;
+                  box-shadow:0 8px 40px rgba(0,0,0,.15);max-width:500px;width:95%;">
+
+        <div style="width:80px;height:80px;background:#e8f5ed;border-radius:50%;
+                    display:flex;align-items:center;justify-content:center;
+                    margin:0 auto 20px;font-size:40px;">✅</div>
+
+        <h1 style="color:#1a7a3c;font-size:26px;font-weight:700;margin-bottom:8px;">
+          Examination Completed!
+        </h1>
+
+        <p style="color:#9aa0ad;font-size:13px;margin-bottom:24px;">
+          ${candidateName} &bull; ${candidateReg}
+        </p>
+
+        <div style="background:#f4f5f7;border-radius:8px;padding:16px 20px;
+                    margin-bottom:24px;text-align:left;">
+          <p style="font-size:13px;color:#4a5060;margin-bottom:6px;">
+            ✔ Your responses have been recorded.
+          </p>
+          <p style="font-size:13px;color:#4a5060;">
+            ✔ Please inform your lab instructor that you have finished.
+          </p>
+        </div>
+
+        <div style="border-top:1px solid #e2e4e9;padding-top:20px;">
+          <button onclick="location.reload()"
+            style="background:#1a7a3c;color:#fff;border:none;padding:12px 32px;
+                   border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;"
+            onmouseover="this.style.background='#145f2e'"
+            onmouseout="this.style.background='#1a7a3c'">
+            Start New Practice
+          </button>
+        </div>
+
+      </div>
+    </div>`;
+}
+
+// keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextQuestion();
+  if (e.key === 'ArrowLeft')  prevQuestion();
+  if (e.key >= '1' && e.key <= '4') selectAnswer(parseInt(e.key) - 1);
+  if (e.key === 'f' || e.key === 'F') flagQuestion();
+});
+
+// ── LOGIN → EXAM ──────────────────────────────────────────────
+function startExam() {
+  const name = document.getElementById('input-name').value.trim();
+  const reg  = document.getElementById('input-reg').value.trim();
+
+  if (!name || !reg) {
+    alert('Please enter your Name and Registration Number');
+    return;
+  }
+
+  // Save candidate info
+  window.candidateName = name;
+  window.candidateReg  = reg;
+
+  // Update top bar
+  document.querySelector('.candidate').textContent = name;
+  document.querySelector('.reg-no').textContent    = 'REG NO: ' + reg;
+
+  // Hide login overlay — exam is already loaded behind it
+  document.getElementById('login-overlay').classList.add('hidden');
+
+  // Start the exam
+  render();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+// Exam HTML is already in DOM. Login overlay covers it.
+// render() will be called by startExam() after login.
+</script>
+</body>
+</html>
